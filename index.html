@@ -134,6 +134,7 @@ var BUILD_ID = '20261021v2';
   .lc-b-done { background: #f0f9eb; color: #67c23a; }
   .lc-b-plan { background: #fdf6ec; color: #e6a23c; }
   .lc-b-rep { background: #f4f4f5; color: #909399; }
+  .lc-b-pause { background: #f4f0fb; color: #7d5cc6; }
 
   /* 自定义原生滚动条样式 */
   #chartWrap::-webkit-scrollbar { height: 12px; }
@@ -266,7 +267,7 @@ var BUILD_ID = '20261021v2';
 
   <!-- ===== v20: 顶部一行: 左侧风险看板 + 右侧检索筛选(避免右侧大片留白) ===== -->
   <div class="top-row">
-    <div id="riskBoard" class="risk-board"><div class="risk-card rc-delay" onclick="toggleRisk('delay')"><div class="rc-num">8</div><div class="rc-label">阶段延期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-due" onclick="toggleRisk('due')"><div class="rc-num">4</div><div class="rc-label">本周到期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-stale rc-zero" onclick="toggleRisk('stale')"><div class="rc-num">0</div><div class="rc-label">超30天未闭环</div><span class="rc-arrow">▸</span></div></div>
+    <div id="riskBoard" class="risk-board"><div class="risk-card rc-delay" onclick="toggleRisk('delay')"><div class="rc-num">9</div><div class="rc-label">阶段延期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-due rc-zero" onclick="toggleRisk('due')"><div class="rc-num">0</div><div class="rc-label">本周到期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-stale" onclick="toggleRisk('stale')"><div class="rc-num">1</div><div class="rc-label">超30天未闭环</div><span class="rc-arrow">▸</span></div></div>
     <div class="filter-tools">
       <div class="search-group">
         <input id="searchInput" class="f-search" type="text" placeholder="搜索机型 / 阶段 / 里程碑 / 升级点" onkeydown="if(event.key==='Enter')onFilterChange()">
@@ -324,7 +325,7 @@ window.onerror = function(msg) {
 };
 
 // ===== 数据(每条加 progress 字段,0-100,默认100) =====
-var MACHINES = {"2500kW-V1-跟网":{"tasks":[{"resource":"2500kW-V1-跟网","task":"一阶段测试问题完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-8-25","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"2026-8-25","actualEnd":"2026-11-25"},{"resource":"2500kW-V1-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"2500kW-V2-跟网":{"tasks":[{"resource":"2500kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试完成","stage":"板卡升级","start":"2026-9-30","end":"2026-9-30","progress":80,"upgrade":"基于V2板卡测试问题进行闭环升级","actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试问题闭环","stage":"板卡升级","start":"2026-9-30","end":"2026-10-15","progress":60,"actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级归档完成","stage":"板卡升级","start":"2026-10-15","end":"2026-10-30","progress":10,"actualStart":"2026-10-15","actualEnd":"2026-10-23"},{"resource":"2500kW-V2-跟网","task":"板卡升级发布/提单","stage":"板卡升级","start":"2026-10-30","end":"2026-10-30","progress":10,"actualStart":"2026-10-23","actualEnd":"2026-11-30"},{"resource":"2500kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-10-30","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":null,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"1250kW-V2-构网":{"tasks":[{"resource":"1250kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"1250kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":10,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"1250kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"1250kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-11-5"}]},"3450kW-V1-跟网":{"tasks":[{"resource":"3450kW-V1-跟网","task":"批量归档完成","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"批量发布/提单","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V1-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"3450kW-V2-跟网":{"tasks":[{"resource":"3450kW-V2-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"热虹吸首台装配完成","stage":"热虹吸","start":"2026-9-1","end":"2026-9-7","progress":100,"upgrade":"基于相变技术引入的降本(热虹吸散热器)","actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"热虹吸测试完成","stage":"热虹吸","start":"2026-9-7","end":"2026-10-27","progress":50,"actualStart":"2026-9-7","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸测试问题闭环","stage":"热虹吸","start":"2026-10-27","end":"2026-10-27","progress":0,"actualStart":"2026-10-29","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸归档完成","stage":"热虹吸","start":"2026-10-27","end":"2026-11-11","progress":0,"actualStart":"2026-10-29","actualEnd":"2026-11-13"},{"resource":"3450kW-V2-跟网","task":"热虹吸发布/提单","stage":"热虹吸","start":"2026-11-11","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段首台装配完成","stage":"二阶段","start":"2026-10-30","end":"2026-12-17","progress":0,"upgrade":"基于结构设计改动的降本","actualStart":"2026-10-30","actualEnd":"2026-12-21"},{"resource":"3450kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-11-4","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2027-1-27","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2027-1-27","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2027-1-30","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""}]},"1750kW-V2-构网":{"tasks":[{"resource":"1750kW-V2-构网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"1750kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":10,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"1750kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"1750kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"1750kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":null,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"1000kW-V2":{"tasks":[{"resource":"1000kW-V2","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-8-26","end":"2026-10-16","progress":30,"upgrade":"针对低温场景需求，基于3450KW进行的改制","actualStart":"2026-8-28","actualEnd":"2026-10-26"},{"resource":"1000kW-V2","task":"一阶段测试完成","stage":"一阶段","start":"2026-10-16","end":"2026-10-30","progress":0,"actualStart":"2026-10-20","actualEnd":"2026-11-9"},{"resource":"1000kW-V2","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-10-30","end":"2026-11-6","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-11-16"},{"resource":"1000kW-V2","task":"一阶段归档完成","stage":"一阶段","start":"2026-11-6","end":"2026-11-13","progress":0,"actualStart":"2026-11-6","actualEnd":"2026-11-23"},{"resource":"1000kW-V2","task":"一阶段发布/提单","stage":"一阶段","start":"2026-11-13","end":"2026-11-13","progress":0,"actualStart":"2026-11-23","actualEnd":"2026-11-23"}]}};
+var MACHINES = {"2500kW-V1-跟网":{"tasks":[{"resource":"2500kW-V1-跟网","task":"一阶段测试问题完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-8-25","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"2026-8-25","actualEnd":"2026-11-25"},{"resource":"2500kW-V1-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"2500kW-V2-跟网":{"tasks":[{"resource":"2500kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试完成","stage":"板卡升级","start":"2026-9-30","end":"2026-9-30","progress":80,"upgrade":"基于V2板卡测试问题进行闭环升级","actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试问题闭环","stage":"板卡升级","start":"2026-9-30","end":"2026-10-15","progress":60,"actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级归档完成","stage":"板卡升级","start":"2026-10-15","end":"2026-10-30","progress":10,"actualStart":"2026-10-15","actualEnd":"2026-10-23"},{"resource":"2500kW-V2-跟网","task":"板卡升级发布/提单","stage":"板卡升级","start":"2026-10-30","end":"2026-10-30","progress":10,"actualStart":"2026-10-23","actualEnd":"2026-11-30"},{"resource":"2500kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-10-30","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":null,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"1250kW-V2-构网":{"tasks":[{"resource":"1250kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"1250kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":10,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"1250kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":10,"actualStart":"2026-10-30","actualEnd":"2026-11-6"},{"resource":"1250kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":10,"actualStart":"2026-10-30","actualEnd":"2026-11-6"}]},"3450kW-V1-跟网":{"tasks":[{"resource":"3450kW-V1-跟网","task":"批量归档完成","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"批量发布/提单","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V1-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"3450kW-V2-跟网":{"tasks":[{"resource":"3450kW-V2-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"热虹吸首台装配完成","stage":"热虹吸","start":"2026-7-3","end":"2026-9-7","progress":100,"upgrade":"基于相变技术引入的降本(热虹吸散热器)","actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"热虹吸测试完成","stage":"热虹吸","start":"2026-9-7","end":"2026-10-27","progress":50,"actualStart":"2026-9-7","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸测试问题闭环","stage":"热虹吸","start":"2026-10-27","end":"2026-10-27","progress":10,"actualStart":"2026-10-29","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸归档完成","stage":"热虹吸","start":"2026-10-27","end":"2026-11-11","progress":10,"actualStart":"2026-10-29","actualEnd":"2026-11-13"},{"resource":"3450kW-V2-跟网","task":"热虹吸发布/提单","stage":"热虹吸","start":"2026-11-11","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段首台装配完成","stage":"二阶段","start":"2026-10-30","end":"2026-12-17","progress":10,"upgrade":"基于结构设计改动的降本","actualStart":"2026-10-30","actualEnd":"2026-12-21"},{"resource":"3450kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-11-4","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2027-1-27","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2027-1-27","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2027-1-30","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""}]},"1750kW-V2-构网":{"tasks":[{"resource":"1750kW-V2-构网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"1750kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":10,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"1750kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"1750kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"1750kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":null,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"1000kW-V2":{"tasks":[{"resource":"1000kW-V2","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-8-26","end":"2026-10-16","progress":30,"upgrade":"针对低温场景需求，基于3450KW进行的改制","actualStart":"2026-8-28","actualEnd":"2026-10-26"},{"resource":"1000kW-V2","task":"一阶段测试完成","stage":"一阶段","start":"2026-10-16","end":"2026-10-30","progress":0,"actualStart":"2026-10-20","actualEnd":"2026-11-9"},{"resource":"1000kW-V2","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-10-30","end":"2026-11-6","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-11-16"},{"resource":"1000kW-V2","task":"一阶段归档完成","stage":"一阶段","start":"2026-11-6","end":"2026-11-13","progress":0,"actualStart":"2026-11-6","actualEnd":"2026-11-23"},{"resource":"1000kW-V2","task":"一阶段发布/提单","stage":"一阶段","start":"2026-11-13","end":"2026-11-13","progress":0,"actualStart":"2026-11-23","actualEnd":"2026-11-23"}]}};
 
 // v4: 由 MACHINES 展平出甘特明细(字段与旧 defaultData 完全一致); 自动填充 stage 字段
 var defaultData = (function () {
@@ -590,8 +591,11 @@ var CATEGORY_MAP = {};
 for (var _ci = 0; _ci < CAT_2500.length; _ci++) CATEGORY_MAP[CAT_2500[_ci]] = '2500KW';
 for (var _ci = 0; _ci < CAT_3450.length; _ci++) CATEGORY_MAP[CAT_3450[_ci]] = '3450KW';
 // 手工指定生命周期(用户告知后填这里):
-// 例: LIFECYCLE_OVERRIDE['2500kW-V1-跟网'] = { status: '已替代', isReplaced: true, replacedBy: '2500kW-V2-跟网' };
-var LIFECYCLE_OVERRIDE = {};
+// 例: LIFECYCLE_OVERRIDE['2500kW-V1-跟网'] = { status: '停售', isReplaced: true, replacedBy: '2500kW-V2-跟网' };
+var LIFECYCLE_OVERRIDE = {
+  // v24: 1000kW-V2 暂停(研发中 → 暂停), 概览页徽标/条块同步变灰紫
+  '1000kW-V2': { status: '暂停' }
+};
 var MODE = 'overview';
 // 记住当前 Tab: 会话内刷新后停留在上次视图
 try {
@@ -857,7 +861,8 @@ function shortDateRange(s, e) {
   if (ds.getFullYear() === de.getFullYear()) return md(ds) + '-' + md(de);
   return ds.getFullYear() + '/' + md(ds) + '-' + de.getFullYear() + '/' + md(de);
 }
-// 自动判定生命周期: 已完成(全部100%或已归档100%) / 在研(有进度或有未来计划) / 规划中
+// 自动判定生命周期: 在售(全部100%或已归档100%) / 研发中(有进度或有未来计划) / 规划中
+// v23: 状态名改版 —— 在研→研发中, 已完成→在售, 已替代→停售(判定逻辑不变)
 function autoLifecycle(tasks) {
   if (!tasks || !tasks.length) return '规划中';
   var n = new Date();
@@ -874,17 +879,17 @@ function autoLifecycle(tasks) {
     var e = parseDate(tasks[i].end);
     if (!isNaN(e) && e >= today0) hasFuture = true;
   }
-  if (arch100 && all100) return '已完成';
-  if (all100 && !hasFuture) return '已完成';
-  if (hasActive || (hasFuture && hasProg)) return '在研';
+  if (arch100 && all100) return '在售';
+  if (all100 && !hasFuture) return '在售';
+  if (hasActive || (hasFuture && hasProg)) return '研发中';
   if (hasFuture && !hasProg) return '规划中';
-  return '在研';
+  return '研发中';
 }
 function getLifecycle(name, tasks) {
   var ov = LIFECYCLE_OVERRIDE[name];
   if (ov && ov.status) {
     return { status: ov.status,
-             isReplaced: ov.isReplaced !== undefined ? !!ov.isReplaced : (ov.status === '已替代'),
+             isReplaced: ov.isReplaced !== undefined ? !!ov.isReplaced : (ov.status === '停售'),
              replacedBy: ov.replacedBy || '' };
   }
   return { status: autoLifecycle(tasks), isReplaced: false, replacedBy: '' };
@@ -925,23 +930,25 @@ function computeMachineMeta() {
   return meta;
 }
 // 概览页阶段段块配色: 沿用页下方图例 —— 2500KW=黄色系, 3450KW=蓝色系
-// 按阶段状态选深浅: 在研=亮色 / 已完成=深色 / 已替代=灰 / 规划中=浅亮色
+// v23 状态名: 研发中=亮色 / 在售=深色 / 停售=灰 / 规划中=浅亮色(配色与层级逻辑不变)
 // 同机型内相邻两段若同色, 给后者加底纹(decal)区分
 function ovSegColor(category, status) {
-  if (status === '已替代') return '#B8BCC4';
+  if (status === '停售') return '#B8BCC4';
+  if (status === '暂停') return '#8E7CC3';
   if (category === '2500KW') {
-    if (status === '已完成') return '#9C6B00';
+    if (status === '在售') return '#9C6B00';
     if (status === '规划中') return '#F7BE43';
     return '#E69508';
   }
-  if (status === '已完成') return '#0B3D63';
+  if (status === '在售') return '#0B3D63';
   if (status === '规划中') return '#5BA8D6';
   return '#1F78B4';
 }
-// 某机型某阶段的研发状态: 全部里程碑100%=已完成; 机型被替代=已替代; 有进度=在研; 否则规划中
+// 某机型某阶段的研发状态: 全部里程碑100%=在售; 机型被替代=停售; 有进度=研发中; 否则规划中
 function ovStageStatus(machine, cat) {
   var ov = LIFECYCLE_OVERRIDE[machine];
-  if (ov && (ov.isReplaced || ov.status === '已替代')) return '已替代';
+  if (ov && (ov.isReplaced || ov.status === '停售')) return '停售';
+  if (ov && ov.status === '暂停') return '暂停';
   var ts = [], all100 = true, hasProg = false;
   for (var i = 0; i < data.length; i++) {
     var d = data[i];
@@ -953,8 +960,8 @@ function ovStageStatus(machine, cat) {
     if (p > 0) hasProg = true;
   }
   if (!ts.length) return '规划中';
-  if (all100) return '已完成';
-  return hasProg ? '在研' : '规划中';
+  if (all100) return '在售';
+  return hasProg ? '研发中' : '规划中';
 }
 // 概览数据: 每个机型按阶段切成若干"段"(资源名不变 → 仍占一行, 每段一个slot)
 function buildOverviewData() {
@@ -1337,8 +1344,9 @@ function renderOverviewLegend() {
     g.innerHTML = h;
     box.appendChild(g);
   }
-  grp('2500KW（含1250kW）', [['#E69508', '在研'], ['#9C6B00', '已完成'], ['#B8BCC4', '已替代']]);
-  grp('3450KW（含1750/1000kW）', [['#1F78B4', '在研'], ['#0B3D63', '已完成'], ['#B8BCC4', '已替代']]);
+  // v23: 状态名改版(研发中/在售/停售), 配色沿用各自的色系深浅; v24 新增「暂停」
+  grp('2500KW（含1250kW）', [['#E69508', '研发中'], ['#9C6B00', '在售'], ['#B8BCC4', '停售']]);
+  grp('3450KW（含1750/1000kW）', [['#1F78B4', '研发中'], ['#8E7CC3', '暂停'], ['#0B3D63', '在售'], ['#B8BCC4', '停售']]);
 }
 
 // ===== 升级点矩阵表格(概览页下方) =====
@@ -2442,8 +2450,8 @@ function renderYLabels(resources) {
     planRow.className = 'y-label-row';
     if (MODE === 'overview' && CURRENT_META && CURRENT_META[resources[i]]) {
       var mm = CURRENT_META[resources[i]];
-      var bCls = mm.isReplaced ? 'lc-b-rep' : (mm.status === '已完成' ? 'lc-b-done' : (mm.status === '规划中' ? 'lc-b-plan' : 'lc-b-dev'));
-      var bTxt = mm.isReplaced ? '已替代' : mm.status;
+      var bCls = mm.isReplaced ? 'lc-b-rep' : (mm.status === '在售' ? 'lc-b-done' : (mm.status === '规划中' ? 'lc-b-plan' : (mm.status === '暂停' ? 'lc-b-pause' : 'lc-b-dev')));
+      var bTxt = mm.isReplaced ? '停售' : mm.status;
       // v9: 概览页机型名也可点击进入该机型阶段图(与详情页机型视图一致)
       planRow.appendChild(makeMachineLink(resources[i]));
       planRow.appendChild(document.createTextNode(' '));
@@ -2828,4 +2836,4 @@ renderImprovementsTable();
 </script>
 
 
-<div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div></body></html>
+<div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div></body></html>
