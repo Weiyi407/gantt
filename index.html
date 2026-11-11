@@ -8,7 +8,7 @@
  * 机制:页面打开后以 no-store 方式拉取服务器最新HTML,比对 BUILD_ID,
  *       发现新版就自动跳转到带 ?build=新号 的URL(缓存键不同,强制加载新版)。
  * 用法:每次「导出HTML并上传GitHub」前,把 BUILD_ID 改成新值(建议 当天日期+序号)。 */
-var BUILD_ID = '20261021v2';
+var BUILD_ID = '20261111v5';
 (function () {
   try {
     var DONE_KEY = 'gantt_build_done';
@@ -42,10 +42,13 @@ var BUILD_ID = '20261021v2';
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     margin: 0; padding: 20px; background: #f5f6f8; color: #333; }
-  h1 { margin: 0 0 16px; font-size: 22px; font-weight: bold; text-align: center; }
+  h1 { margin: 0 0 16px; font-size: 21px; font-weight: 700; text-align: center;
+    color: #1F2A37; letter-spacing: 1.5px; }
   .container { max-width: 1200px; margin: 0 auto; }
   .chart-box {
-    background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    background: #fff; border-radius: 4px; border: 1px solid #E3E7EC;
+    border-top: 2px solid #2F3542;
+    box-shadow: 0 1px 2px rgba(20,30,45,0.04);
     padding: 20px; margin-bottom: 20px;
   }
   /* 容器固定高度,宽度自适应,内容超出时出现原生横向滚动条 */
@@ -94,12 +97,35 @@ var BUILD_ID = '20261021v2';
     font-size: 12px;
     line-height: 1.5;
   }
-  .legend-group { display: inline-flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid #eee; border-radius: 6px; background: #fafafa; }
-  .legend-group-title { font-weight: bold; color: #555; font-size: 12px; margin-bottom: 2px; }
+  .legend-group { display: inline-flex; flex-direction: column; gap: 4px; padding: 9px 12px; border: 1px solid #E3E7EC; border-radius: 4px; background: #FBFCFD; }
+  .legend-group-title { font-weight: 700; color: #2F3542; font-size: 12px; margin-bottom: 2px; letter-spacing: .3px; }
   .legend-depth-row { display: inline-flex; align-items: center; gap: 6px; }
   .legend-depth-swatch { width: 18px; height: 14px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,0.08); }
-  .panel { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    padding: 20px; margin-bottom: 16px; }
+  /* v33: 里程碑 × 阶段类别 矩阵图例(需覆盖全局 table/th/td 的边框与底色) */
+  /* v35: 图例矩阵改工业制表风格 —— 浅灰表头 + 细实线 + 直角色块, 像工程图表而不是彩色卡 */
+  .legend-matrix { border-collapse: separate; border-spacing: 2px; width: auto; margin: 0; }
+  .legend-matrix th, .legend-matrix td {
+    border: none; background: transparent; padding: 0 2px; font-weight: normal;
+    font-size: 11px; color: #5A6472; white-space: nowrap; text-align: center;
+  }
+  .legend-matrix thead th {
+    padding: 4px 6px 5px; background: #F2F5F8; color: #2F3542; font-weight: 600;
+    border-bottom: 1px solid #D6DCE3; font-size: 11.5px;
+  }
+  .legend-matrix th.legend-matrix-corner {
+    text-align: left; font-size: 10px; color: #9aa0a6; line-height: 1.2; padding-right: 8px;
+    background: transparent; border-bottom: none;
+  }
+  .legend-matrix th.legend-matrix-rowhead {
+    text-align: right; padding-right: 9px; color: #5A6472; font-size: 11px;
+  }
+  .legend-matrix td {
+    width: 40px; height: 15px; padding: 0; border-radius: 0;
+    border: 1px solid rgba(47,53,66,0.10);
+  }
+  .legend-matrix-note { font-size: 11px; color: #909399; margin-top: 5px; }
+  .panel { background: #fff; border-radius: 4px; border: 1px solid #E3E7EC;
+    box-shadow: 0 1px 2px rgba(20,30,45,0.04); padding: 20px; margin-bottom: 16px; }
   .panel h2 { margin: 0 0 12px; font-size: 15px; color: #555; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   button { padding: 6px 14px; border: 1px solid #dcdfe6; border-radius: 4px;
@@ -126,8 +152,8 @@ var BUILD_ID = '20261021v2';
   .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 2px solid #e4e7ed; }
   .tab { padding: 10px 22px; cursor: pointer; font-size: 14px; color: #606266;
     border-bottom: 2px solid transparent; margin-bottom: -2px; user-select: none; }
-  .tab:hover { color: #409eff; }
-  .tab.active { color: #409eff; border-bottom-color: #409eff; font-weight: bold; }
+  .tab:hover { color: #1F78B4; }
+  .tab.active { color: #1F78B4; border-bottom-color: #1F78B4; font-weight: bold; }
   .lc-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px;
     margin-left: 3px; font-weight: normal; font-style: normal; vertical-align: middle; }
   .lc-b-dev { background: #ecf5ff; color: #409eff; }
@@ -199,6 +225,11 @@ var BUILD_ID = '20261021v2';
     transition: background .15s, color .15s;
   }
   .machine-link:hover { color: #B37508; background: #FFF7E6; border-bottom-color: #B37508; }
+  /* v27: 纵坐标机型名与所属分组标题同一色系(2500KW=橙黄系, 3450KW=蓝色系) */
+  .machine-link.ml-25 { color: #B37508; border-bottom-color: #B37508; }
+  .machine-link.ml-25:hover { color: #8A5700; background: #FFF7E6; border-bottom-color: #8A5700; }
+  .machine-link.ml-345 { color: #1F78B4; border-bottom-color: #1F78B4; }
+  .machine-link.ml-345:hover { color: #0B3D63; background: #EAF3FA; border-bottom-color: #0B3D63; }
   .ml-arrow { font-size: 10px; margin-right: 3px; opacity: .8; }
   .row-tag {
     font-size: 11px; color: #909399; font-weight: 400; margin-left: 6px;
@@ -267,7 +298,7 @@ var BUILD_ID = '20261021v2';
 
   <!-- ===== v20: 顶部一行: 左侧风险看板 + 右侧检索筛选(避免右侧大片留白) ===== -->
   <div class="top-row">
-    <div id="riskBoard" class="risk-board"><div class="risk-card rc-delay" onclick="toggleRisk('delay')"><div class="rc-num">9</div><div class="rc-label">阶段延期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-due rc-zero" onclick="toggleRisk('due')"><div class="rc-num">0</div><div class="rc-label">本周到期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-stale" onclick="toggleRisk('stale')"><div class="rc-num">1</div><div class="rc-label">超30天未闭环</div><span class="rc-arrow">▸</span></div></div>
+    <div id="riskBoard" class="risk-board"><div class="risk-card rc-delay" onclick="toggleRisk('delay')"><div class="rc-num">7</div><div class="rc-label">阶段延期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-due rc-zero" onclick="toggleRisk('due')"><div class="rc-num">0</div><div class="rc-label">本周到期</div><span class="rc-arrow">▸</span></div><div class="risk-card rc-stale rc-zero" onclick="toggleRisk('stale')"><div class="rc-num">0</div><div class="rc-label">超30天未闭环</div><span class="rc-arrow">▸</span></div></div>
     <div class="filter-tools">
       <div class="search-group">
         <input id="searchInput" class="f-search" type="text" placeholder="搜索机型 / 阶段 / 里程碑 / 升级点" onkeydown="if(event.key==='Enter')onFilterChange()">
@@ -325,7 +356,7 @@ window.onerror = function(msg) {
 };
 
 // ===== 数据(每条加 progress 字段,0-100,默认100) =====
-var MACHINES = {"2500kW-V1-跟网":{"tasks":[{"resource":"2500kW-V1-跟网","task":"一阶段测试问题完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V1-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-8-25","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"2026-8-25","actualEnd":"2026-11-25"},{"resource":"2500kW-V1-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V1-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"2500kW-V2-跟网":{"tasks":[{"resource":"2500kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-5"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试完成","stage":"板卡升级","start":"2026-9-30","end":"2026-9-30","progress":80,"upgrade":"基于V2板卡测试问题进行闭环升级","actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试问题闭环","stage":"板卡升级","start":"2026-9-30","end":"2026-10-15","progress":60,"actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级归档完成","stage":"板卡升级","start":"2026-10-15","end":"2026-10-30","progress":10,"actualStart":"2026-10-15","actualEnd":"2026-10-23"},{"resource":"2500kW-V2-跟网","task":"板卡升级发布/提单","stage":"板卡升级","start":"2026-10-30","end":"2026-10-30","progress":10,"actualStart":"2026-10-23","actualEnd":"2026-11-30"},{"resource":"2500kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-10-30","end":"2026-11-23","progress":5,"upgrade":"基于散热相关做降本","actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":null,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"2500kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"","actualEnd":""}]},"1250kW-V2-构网":{"tasks":[{"resource":"1250kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"","actualEnd":""},{"resource":"1250kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":10,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"1250kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":10,"actualStart":"2026-10-30","actualEnd":"2026-11-6"},{"resource":"1250kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":10,"actualStart":"2026-10-30","actualEnd":"2026-11-6"}]},"3450kW-V1-跟网":{"tasks":[{"resource":"3450kW-V1-跟网","task":"批量归档完成","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"批量发布/提单","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"","actualEnd":""},{"resource":"3450kW-V1-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V1-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"3450kW-V2-跟网":{"tasks":[{"resource":"3450kW-V2-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":80,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-10-30"},{"resource":"3450kW-V2-跟网","task":"热虹吸首台装配完成","stage":"热虹吸","start":"2026-7-3","end":"2026-9-7","progress":100,"upgrade":"基于相变技术引入的降本(热虹吸散热器)","actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"热虹吸测试完成","stage":"热虹吸","start":"2026-9-7","end":"2026-10-27","progress":50,"actualStart":"2026-9-7","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸测试问题闭环","stage":"热虹吸","start":"2026-10-27","end":"2026-10-27","progress":10,"actualStart":"2026-10-29","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸归档完成","stage":"热虹吸","start":"2026-10-27","end":"2026-11-11","progress":10,"actualStart":"2026-10-29","actualEnd":"2026-11-13"},{"resource":"3450kW-V2-跟网","task":"热虹吸发布/提单","stage":"热虹吸","start":"2026-11-11","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段首台装配完成","stage":"二阶段","start":"2026-10-30","end":"2026-12-17","progress":10,"upgrade":"基于结构设计改动的降本","actualStart":"2026-10-30","actualEnd":"2026-12-21"},{"resource":"3450kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-11-4","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2027-1-27","end":"2027-1-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2027-1-27","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""},{"resource":"3450kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2027-1-30","end":"2027-1-30","progress":0,"actualStart":"","actualEnd":""}]},"1750kW-V2-构网":{"tasks":[{"resource":"1750kW-V2-构网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":10,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"1750kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":10,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"1750kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":10,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"1750kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":0,"actualStart":"2026-10-16","actualEnd":"2026-10-30"},{"resource":"1750kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":null,"actualStart":"2026-10-30","actualEnd":"2026-10-30"}]},"1000kW-V2":{"tasks":[{"resource":"1000kW-V2","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-8-26","end":"2026-10-16","progress":30,"upgrade":"针对低温场景需求，基于3450KW进行的改制","actualStart":"2026-8-28","actualEnd":"2026-10-26"},{"resource":"1000kW-V2","task":"一阶段测试完成","stage":"一阶段","start":"2026-10-16","end":"2026-10-30","progress":0,"actualStart":"2026-10-20","actualEnd":"2026-11-9"},{"resource":"1000kW-V2","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-10-30","end":"2026-11-6","progress":0,"actualStart":"2026-10-30","actualEnd":"2026-11-16"},{"resource":"1000kW-V2","task":"一阶段归档完成","stage":"一阶段","start":"2026-11-6","end":"2026-11-13","progress":0,"actualStart":"2026-11-6","actualEnd":"2026-11-23"},{"resource":"1000kW-V2","task":"一阶段发布/提单","stage":"一阶段","start":"2026-11-13","end":"2026-11-13","progress":0,"actualStart":"2026-11-23","actualEnd":"2026-11-23"}]}};
+var MACHINES = {"2500kW-V1-跟网":{"tasks":[{"resource":"2500kW-V1-跟网","task":"一阶段测试问题完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"2026-8-3","actualEnd":"2026-9-15"},{"resource":"2500kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"},{"resource":"2500kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"},{"resource":"2500kW-V1-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-8-25","end":"2026-11-23","progress":10,"upgrade":"基于散热相关做降本","actualStart":"2026-8-25","actualEnd":"2026-11-23"},{"resource":"2500kW-V1-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":0,"actualStart":"2026-11-23","actualEnd":"2026-12-23"},{"resource":"2500kW-V1-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"2026-12-23","actualEnd":"2026-12-30"},{"resource":"2500kW-V1-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"2026-12-30","actualEnd":"2026-12-30"}]},"2500kW-V2-跟网":{"tasks":[{"resource":"2500kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"2026-8-3","actualEnd":"2026-9-15"},{"resource":"2500kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"2500kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"},{"resource":"2500kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试完成","stage":"板卡升级","start":"2026-9-30","end":"2026-9-30","progress":100,"upgrade":"基于V2板卡测试问题进行闭环升级","actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级测试问题闭环","stage":"板卡升级","start":"2026-9-30","end":"2026-10-15","progress":100,"actualStart":"2026-9-30","actualEnd":"2026-10-16"},{"resource":"2500kW-V2-跟网","task":"板卡升级归档完成","stage":"板卡升级","start":"2026-10-15","end":"2026-10-30","progress":100,"actualStart":"2026-10-15","actualEnd":"2026-10-23"},{"resource":"2500kW-V2-跟网","task":"板卡升级发布/提单","stage":"板卡升级","start":"2026-10-30","end":"2026-10-30","progress":10,"actualStart":"2026-10-23","actualEnd":"2026-12-10"},{"resource":"2500kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-10-30","end":"2026-11-23","progress":10,"upgrade":"基于散热相关做降本","actualStart":"2026-10-30","actualEnd":"2026-11-23"},{"resource":"2500kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2026-11-23","end":"2026-12-23","progress":null,"actualStart":"2026-11-23","actualEnd":"2026-12-23"},{"resource":"2500kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2026-12-23","end":"2026-12-30","progress":0,"actualStart":"2026-12-23","actualEnd":"2026-12-30"},{"resource":"2500kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2026-12-30","end":"2026-12-30","progress":0,"actualStart":"2026-12-30","actualEnd":"2026-12-30"}]},"1250kW-V2-构网":{"tasks":[{"resource":"1250kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-8-3","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件和结构器件做降本","actualStart":"2026-8-3","actualEnd":"2026-9-15"},{"resource":"1250kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-15","end":"2026-9-20","progress":100,"actualStart":"2026-9-15","actualEnd":"2026-10-30"},{"resource":"1250kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-20","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"},{"resource":"1250kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-9-30","end":"2026-9-30","progress":100,"actualStart":"2026-10-30","actualEnd":"2026-11-10"}]},"3450kW-V1-跟网":{"tasks":[{"resource":"3450kW-V1-跟网","task":"批量归档完成","stage":"批量","start":"2026-1-1","end":"2026-9-1","progress":100,"actualStart":"2026-1-1","actualEnd":"2026-9-1"},{"resource":"3450kW-V1-跟网","task":"批量发布/提单","stage":"批量","start":"2026-9-1","end":"2026-9-1","progress":100,"actualStart":"2026-9-1","actualEnd":"2026-9-1"},{"resource":"3450kW-V1-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V1-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":100,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V1-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":100,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V1-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"},{"resource":"3450kW-V1-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"}]},"3450kW-V2-跟网":{"tasks":[{"resource":"3450kW-V2-跟网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"3450kW-V2-跟网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":100,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"3450kW-V2-跟网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":100,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"3450kW-V2-跟网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"},{"resource":"3450kW-V2-跟网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"},{"resource":"3450kW-V2-跟网","task":"热虹吸首台装配完成","stage":"热虹吸","start":"2026-7-3","end":"2026-9-7","progress":100,"upgrade":"基于相变技术引入的降本(热虹吸散热器)","actualStart":"2026-7-3","actualEnd":"2026-9-7"},{"resource":"3450kW-V2-跟网","task":"热虹吸测试完成","stage":"热虹吸","start":"2026-9-7","end":"2026-10-27","progress":100,"actualStart":"2026-9-7","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸测试问题闭环","stage":"热虹吸","start":"2026-10-27","end":"2026-10-27","progress":100,"actualStart":"2026-10-29","actualEnd":"2026-10-29"},{"resource":"3450kW-V2-跟网","task":"热虹吸归档完成","stage":"热虹吸","start":"2026-10-27","end":"2026-11-11","progress":10,"actualStart":"2026-10-29","actualEnd":"2026-11-13"},{"resource":"3450kW-V2-跟网","task":"热虹吸发布/提单","stage":"热虹吸","start":"2026-11-11","end":"2027-1-30","progress":0,"actualStart":"2026-11-11","actualEnd":"2027-1-30"},{"resource":"3450kW-V2-跟网","task":"二阶段首台装配完成","stage":"二阶段","start":"2026-10-30","end":"2026-12-17","progress":10,"upgrade":"基于结构设计改动的降本","actualStart":"2026-10-30","actualEnd":"2026-12-21"},{"resource":"3450kW-V2-跟网","task":"二阶段测试完成","stage":"二阶段","start":"2026-11-4","end":"2027-1-27","progress":0,"actualStart":"2026-12-21","actualEnd":"2027-1-29"},{"resource":"3450kW-V2-跟网","task":"二阶段测试问题闭环","stage":"二阶段","start":"2027-1-27","end":"2027-1-27","progress":0,"actualStart":"2027-1-27","actualEnd":"2027-1-27"},{"resource":"3450kW-V2-跟网","task":"二阶段归档完成","stage":"二阶段","start":"2027-1-27","end":"2027-1-30","progress":0,"actualStart":"2027-1-27","actualEnd":"2027-1-30"},{"resource":"3450kW-V2-跟网","task":"二阶段发布/提单","stage":"二阶段","start":"2027-1-30","end":"2027-1-30","progress":0,"actualStart":"2027-1-30","actualEnd":"2027-1-30"}]},"1750kW-V2-构网":{"tasks":[{"resource":"1750kW-V2-构网","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-9-1","end":"2026-9-15","progress":100,"upgrade":"基于主回路器件二供平替物料的降本","actualStart":"2026-9-1","actualEnd":"2026-9-17"},{"resource":"1750kW-V2-构网","task":"一阶段测试完成","stage":"一阶段","start":"2026-9-15","end":"2026-9-25","progress":100,"actualStart":"2026-9-17","actualEnd":"2026-10-16"},{"resource":"1750kW-V2-构网","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-9-25","end":"2026-9-30","progress":100,"actualStart":"2026-10-16","actualEnd":"2026-11-4"},{"resource":"1750kW-V2-构网","task":"一阶段归档完成","stage":"一阶段","start":"2026-9-30","end":"2026-10-15","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"},{"resource":"1750kW-V2-构网","task":"一阶段发布/提单","stage":"一阶段","start":"2026-10-15","end":"2026-10-30","progress":100,"actualStart":"2026-11-4","actualEnd":"2026-11-6"}]},"1000kW-V2":{"tasks":[{"resource":"1000kW-V2","task":"一阶段首台装配完成","stage":"一阶段","start":"2026-8-26","end":"2026-11-12","progress":10,"upgrade":"针对低温场景需求，基于3450KW进行的改制","actualStart":"2026-8-26","actualEnd":"2026-11-13"},{"resource":"1000kW-V2","task":"一阶段测试完成","stage":"一阶段","start":"2026-11-13","end":"2026-11-27","progress":0,"actualStart":"","actualEnd":""},{"resource":"1000kW-V2","task":"一阶段测试问题闭环","stage":"一阶段","start":"2026-11-28","end":"2026-12-4","progress":0,"actualStart":"","actualEnd":""},{"resource":"1000kW-V2","task":"一阶段归档完成","stage":"一阶段","start":"2026-11-6","end":"2026-11-13","progress":0,"actualStart":"","actualEnd":""},{"resource":"1000kW-V2","task":"一阶段发布/提单","stage":"一阶段","start":"2026-11-13","end":"2026-11-13","progress":0,"actualStart":"","actualEnd":""}]}};
 
 // v4: 由 MACHINES 展平出甘特明细(字段与旧 defaultData 完全一致); 自动填充 stage 字段
 var defaultData = (function () {
@@ -353,28 +384,31 @@ var defaultData = (function () {
   return arr;
 })();
 
-// ===== v2 配色方案:按 4 级深浅表示阶段步骤 =====
-// 步骤深度判定:
-//   深度0(最浅) = 首台装配完成
-//   深度1       = 测试完成
-//   深度2       = 测试问题闭环
-//   深度3(最深) = 归档完成 / 发布/提单(合并)
-// 一阶段=黄色系,二阶段=红色系,其他类别保留各自色系也按4级深浅
+// ===== v31 配色方案:色相=阶段类别, 同色系深浅=里程碑 =====
+// 这张图的核心是「某个阶段走到第几步了」, 所以用同色系 4 档明度表示里程碑先后,
+// 一深一浅即一步, 计划条与实际条采用完全相同的颜色(同一里程碑上下两条同色, 位移一眼可见)。
+// 色阶取自论文常用低饱和配色(ColorBrewer/科学出版物质感), 主用黄与蓝, 其余类别补青/紫/绿,
+// 全部避开红色(红色只留给"延期/逾期"警示, 避免误读)。
+// 数组 = [首台装配完成, 测试完成, 测试问题闭环, 归档完成/发布提单] 由浅到深
+// v36: 每个阶段各自一族色相(不再合并成"其他阶段"), 但统一按工业色板压饱和:
+//   金/蓝打头(与首页同源, 且蓝色回到清亮的电力蓝, 不再发灰), 其余用青/紫灰/绿/靛/褐五个"工矿色",
+//   饱和度比糖果色低、比纯灰高 —— 既分得开, 又不花。
+// 数组 = [首台装配完成, 测试完成, 测试问题闭环, 归档完成/发布提单] 由浅到深
 var stagePalettes = {
-  // 5个类别:黄(金黄)/ 红(正红-深红)/ 蓝 / 紫 / 品红,红黄已拉开色相
-  // 浅色两档保持不变,后两档加深加饱和 → 同色系深浅对比更强
-  '一阶段': ['#FCDD7A', '#F7BE43', '#E69508', '#9C6B00'],  // 金黄(深色端为暗金,不偏橙棕)
-  '一阶段降本': ['#FCDD7A', '#F7BE43', '#E69508', '#9C6B00'],  // 别名(图例显示名)
-  'Ⅰ':     ['#FCDD7A', '#F7BE43', '#E69508', '#9C6B00'],
-  '一':     ['#FCDD7A', '#F7BE43', '#E69508', '#9C6B00'],
-  '二阶段': ['#FAA996', '#F1775F', '#D62412', '#8C0F0A'],  // 正红→深绯红(与金黄明显区分)
-  '二阶段降本': ['#FAA996', '#F1775F', '#D62412', '#8C0F0A'],  // 别名(图例显示名)
-  'Ⅱ':     ['#FAA996', '#F1775F', '#D62412', '#8C0F0A'],
-  '二':     ['#FAA996', '#F1775F', '#D62412', '#8C0F0A'],
-  '批量':   ['#9FD0EA', '#5BA8D6', '#1F78B4', '#0B3D63'],  // 蓝
-  '风冷':   ['#C9B8F0', '#9B7FE0', '#6533C7', '#3A0E7A'],  // 紫
-  '液流电池': ['#F8BBD0', '#F06292', '#D81B60', '#880E4F'],  // 品红
-  '热虹吸':  ['#A0E7E5', '#2EC4B6', '#0891A8', '#05666A']   // 青绿(与二阶段红色系强烈区分)
+  '一阶段':     ['#F6DDB6', '#EFB963', '#E89B22', '#D08508'],  // 琥珀金(对齐首页 #E69508)
+  '一阶段降本': ['#F6DDB6', '#EFB963', '#E89B22', '#D08508'],  // 别名(图例显示名)
+  'Ⅰ':         ['#F6DDB6', '#EFB963', '#E89B22', '#D08508'],
+  '一':         ['#F6DDB6', '#EFB963', '#E89B22', '#D08508'],
+  '二阶段':     ['#D6E8F7', '#A3C9E8', '#639FD4', '#1F78B4'],  // 电力蓝(对齐首页 #1F78B4)
+  '二阶段降本': ['#D6E8F7', '#A3C9E8', '#639FD4', '#1F78B4'],  // 别名(图例显示名)
+  'Ⅱ':         ['#D6E8F7', '#A3C9E8', '#639FD4', '#1F78B4'],
+  '二':         ['#D6E8F7', '#A3C9E8', '#639FD4', '#1F78B4'],
+  '板卡升级':   ['#D2E7E7', '#A5CFCF', '#74B2B2', '#3F8C8C'],  // 青(机械/换热)
+  '批量':       ['#DDDCE9', '#C2C0D6', '#A3A0C0', '#7E7AA3'],  // 紫灰(批产)
+  '热虹吸':     ['#D5E8DA', '#AACEBB', '#79B092', '#4A8A67'],  // 绿(热虹吸)
+  '风冷':       ['#D8DFEE', '#B0BEDC', '#8398C4', '#5A73A6'],  // 靛蓝(风冷)
+  '液流电池':   ['#E8DCCB', '#D2BFA4', '#B79C77', '#94795A'],  // 褐(液流)
+  '其他阶段':   ['#E4E8EC', '#CDD5DC', '#B4BEC8', '#98A4AF']   // 兜底(未知阶段名)
 };
 
 // 步骤后缀(用于从未知任务名中提取类别前缀,如"板卡升级首台装配完成"→"板卡升级")
@@ -388,15 +422,13 @@ function extractCategoryPrefix(task) {
   return task;  // 无后缀则用任务名本身
 }
 
-// 后备配色池:未知类别(非批量/一阶段/二阶段/风冷/液流电池)按出现顺序取色
-// 已用:黄(一阶段)、红(二阶段)、蓝(批量)、紫(风冷)、品红(液流电池)
-// 后备依次:青、橙、绿、橄榄、靛蓝(均为4级深浅)
+// 后备配色池:未知类别按出现顺序取钢灰族(同样 4 档由浅到深), 与主色系同调
 var fallbackPool = [
-  ['#A0E7E5', '#2EC4B6', '#0891A8', '#05666A'],  // 青
-  ['#FFE0B2', '#FFAB40', '#FB8C00', '#E65100'],  // 橙
-  ['#A8E6CF', '#3FC180', '#0B8F5E', '#065E3D'],  // 绿
-  ['#E6EE9C', '#C0CA33', '#9E9D24', '#827717'],  // 橄榄
-  ['#C5CAE9', '#7986CB', '#3949AB', '#1A237E']   // 靛蓝
+  ['#DBE3E3', '#C0CCCC', '#A4B3B3', '#88999A'],  // 青灰
+  ['#DEDEE7', '#C7C7D4', '#ADADBE', '#9292A5'],  // 紫灰
+  ['#DCE4DD', '#C1CEC4', '#A5B6AA', '#8A9B8F'],  // 绿灰
+  ['#DCE1EA', '#C1C8D7', '#A5AFC1', '#8A95A9'],  // 蓝灰
+  ['#E6DFD5', '#CFC6B8', '#B5AC9E', '#9A9184']   // 棕灰
 ];
 var unknownCatMap = {};       // 未知类别名 → 后备池索引
 var unknownCatCounter = 0;
@@ -413,7 +445,7 @@ function getCategoryPalette(cat) {
 function getStageDepth(task) {
   // 顺序很关键:先匹配最具体的,避免"测试完成"被"测试"误判
   if (task.indexOf('首台装配') !== -1) return 0;
-  if (task.indexOf('测试问题闭环') !== -1) return 2;
+  if (task.indexOf('测试问题') !== -1) return 2;   // v28: 兼容"测试问题完成"写法
   if (task.indexOf('测试完成') !== -1) return 1;
   if (task.indexOf('归档') !== -1 || task.indexOf('发布') !== -1 || task.indexOf('提单') !== -1) return 3;
   return 3; // 兜底最深
@@ -428,6 +460,8 @@ function isLightColor(hex) {
   var lum = 0.299*r + 0.587*g + 0.114*b;  // 0~255,越大越亮
   return lum > 165;
 }
+
+// （v30: 已取消"计划条淡色/实际条实色"的两档明度, tintColor 一并移除）
 
 function getColor(task, t) {
   if (t && t.color) return t.color;  // v4 概览页: 机型整体条直接指定颜色
@@ -596,6 +630,12 @@ var LIFECYCLE_OVERRIDE = {
   // v24: 1000kW-V2 暂停(研发中 → 暂停), 概览页徽标/条块同步变灰紫
   '1000kW-V2': { status: '暂停' }
 };
+// v25: 手工指定「某机型某阶段」的状态(优先级高于机型级 override), 用于条块内的状态文字
+// 例: STAGE_STATUS_OVERRIDE['1000kW-V2'] = { '一阶段': '研发中' };
+var STAGE_STATUS_OVERRIDE = {
+  // 1000kW 整体暂停, 但一阶段仍在推进 → 条块显示研发中(徽标仍为暂停)
+  '1000kW-V2': { '一阶段': '研发中' }
+};
 var MODE = 'overview';
 // 记住当前 Tab: 会话内刷新后停留在上次视图
 try {
@@ -603,6 +643,10 @@ try {
   if (_savedMode === 'overview' || _savedMode === 'd2500' || _savedMode === 'd3450' || (_savedMode && _savedMode.indexOf('stage-') === 0)) MODE = _savedMode;
 } catch(eMode) {}
 var CURRENT_META = null;
+
+// v25: 概览页段标签宽度估算(单位:天/汉字)。11px 字在 4px/天 的坐标下 ≈2.75 天,
+// 取 3.0 留余量, 避免「一阶段降本 研发完成」这类较长标签与相邻段标签重叠
+var OV_LABEL_DAYS_PER_CHAR = 3.0;
 
 // ===== v5 阶段视图(行=阶段, 左列=升级点, 上条=计划跨度/下条=实际平均进度) =====
 var STAGE_DISPLAY = { '一阶段': '一阶段降本', '二阶段': '二阶段降本' };
@@ -840,11 +884,21 @@ function renderStageLegend() {
   box.innerHTML = '';
   var g = document.createElement('div');
   g.className = 'legend-group';
+  var stepNames2 = ['首台装配完成', '测试完成', '测试问题闭环', '归档完成/发布提单'];
+  var grayRamp2 = ['#E9EBEF', '#C2C8D1', '#8B94A1', '#525A67'];
+  var mir = '';
+  for (var si = 0; si < 4; si++) {
+    mir += '<div class="legend-depth-row"><span class="legend-depth-swatch" style="background:' + grayRamp2[si] + '"></span><span>' + stepNames2[si] + '</span></div>';
+  }
   g.innerHTML = '<div class="legend-group-title">条块含义</div>' +
     '<div class="legend-depth-row"><span>每行=一个降本阶段：上条=计划跨度，下条=实际进度(数字=跨机型平均%)</span></div>' +
     '<div class="legend-depth-row"><span>左侧=该阶段升级点；橙色缩进行=定制机型差异</span></div>' +
     '<div class="legend-depth-row"><span style="color:#F5222D;font-weight:bold">延期</span><span>=实际落后计划≥7天(或逾期未完成)</span></div>';
   box.appendChild(g);
+  var g2 = document.createElement('div');
+  g2.className = 'legend-group';
+  g2.innerHTML = '<div class="legend-group-title">里程碑（同色系由浅到深）</div>' + mir;
+  box.appendChild(g2);
 }
 
 function escHtml(s) {
@@ -930,22 +984,25 @@ function computeMachineMeta() {
   return meta;
 }
 // 概览页阶段段块配色: 沿用页下方图例 —— 2500KW=黄色系, 3450KW=蓝色系
-// v23 状态名: 研发中=亮色 / 在售=深色 / 停售=灰 / 规划中=浅亮色(配色与层级逻辑不变)
-// 同机型内相邻两段若同色, 给后者加底纹(decal)区分
+// v25 状态名: 研发中=亮色 / 研发完成=深色 / 停售=灰 / 规划中=浅亮色 / 暂停=紫(原「在售」在阶段层改称「研发完成」)
+// v26: 概览页取消底纹(decal), 一个状态 = 一个纯色, 相邻同色段直接连成一段
 function ovSegColor(category, status) {
   if (status === '停售') return '#B8BCC4';
   if (status === '暂停') return '#8E7CC3';
   if (category === '2500KW') {
-    if (status === '在售') return '#9C6B00';
+    if (status === '研发完成' || status === '在售') return '#9C6B00';
     if (status === '规划中') return '#F7BE43';
     return '#E69508';
   }
-  if (status === '在售') return '#0B3D63';
+  if (status === '研发完成' || status === '在售') return '#0B3D63';
   if (status === '规划中') return '#5BA8D6';
   return '#1F78B4';
 }
-// 某机型某阶段的研发状态: 全部里程碑100%=在售; 机型被替代=停售; 有进度=研发中; 否则规划中
+// 某机型某阶段的研发状态:
+//   阶段手工指定 > 机型被替代=停售 > 机型暂停 > 全部里程碑100%=研发完成 > 有进度=研发中 > 否则规划中
 function ovStageStatus(machine, cat) {
+  var so = STAGE_STATUS_OVERRIDE[machine];
+  if (so && so[cat]) return so[cat];
   var ov = LIFECYCLE_OVERRIDE[machine];
   if (ov && (ov.isReplaced || ov.status === '停售')) return '停售';
   if (ov && ov.status === '暂停') return '暂停';
@@ -960,7 +1017,7 @@ function ovStageStatus(machine, cat) {
     if (p > 0) hasProg = true;
   }
   if (!ts.length) return '规划中';
-  if (all100) return '在售';
+  if (all100) return '研发完成';
   return hasProg ? '研发中' : '规划中';
 }
 // 概览数据: 每个机型按阶段切成若干"段"(资源名不变 → 仍占一行, 每段一个slot)
@@ -1002,14 +1059,28 @@ function buildOverviewData() {
     // 第二遍: 按条块起始排序(与渲染slot顺序一致, 起始早的层级高覆盖后面的),
     // 并算每段"可见区"中点作为标签锚点, 避免文字被前面的段块遮住
     validSegs.sort(function(a, b){ return a._ps - b._ps; });
-    var lastColor = null, covered = [];
+    // v26: 被同机型其他段"整段包住"的段(如3450-V2的一阶段嵌在热虹吸里)提到最前,
+    // 这样它的 z 最高, 不会被外面那段盖住看不见(否则只显示外层颜色, 与条内文字不符)
+    var nestedSegs = [], outerSegs = [];
+    for (var sn = 0; sn < validSegs.length; sn++) {
+      var sg = validSegs[sn];
+      var gs = (sg._as !== null ? sg._as : sg._ps), ge = (sg._ae !== null ? sg._ae : sg._pe);
+      var isNested = false;
+      for (var so = 0; so < validSegs.length; so++) {
+        if (so === sn) continue;
+        var og = validSegs[so];
+        var os = (og._as !== null ? og._as : og._ps), oe = (og._ae !== null ? og._ae : og._pe);
+        if (os <= gs && oe >= ge) { isNested = true; break; }
+      }
+      if (isNested) nestedSegs.push(sg); else outerSegs.push(sg);
+    }
+    if (nestedSegs.length) validSegs = nestedSegs.concat(outerSegs);
+    var covered = [];
     for (var s = 0; s < validSegs.length; s++) {
       var seg = validSegs[s];
       var st = ovStageStatus(mname, seg.cat);
       var disp = STAGE_DISPLAY[seg.cat] || seg.cat;
       var col = ovSegColor(mcat, st);
-      var decal = (col === lastColor);   // 相邻段撞色 → 底纹区分
-      lastColor = col;
       // 条块区间 = 实际优先(与渲染一致)
       var bs = (seg._as !== null ? seg._as : seg._ps), be = (seg._ae !== null ? seg._ae : seg._pe);
       var spans = [[bs, be]];
@@ -1043,7 +1114,6 @@ function buildOverviewData() {
         actualEnd: seg._ae === null ? '' : fmtDate(seg._ae),
         progress: null,
         color: col,
-        _decal: decal,
         _labelDate: fmtDate(anchor)
       });
     }
@@ -1052,13 +1122,43 @@ function buildOverviewData() {
     lbls.sort(function(a, b){ return parseDate(a._labelDate) - parseDate(b._labelDate); });
     for (var s3 = 1; s3 < lbls.length; s3++) {
       var prevD = parseDate(lbls[s3-1]._labelDate), curD = parseDate(lbls[s3]._labelDate);
-      var needDays = Math.ceil((String(lbls[s3-1].segLabel).length + String(lbls[s3].segLabel).length) * 0.75) + 2;
+      var needDays = Math.ceil((String(lbls[s3-1].segLabel).length + String(lbls[s3].segLabel).length) * OV_LABEL_DAYS_PER_CHAR / 2) + 2;
       var minD = new Date(prevD.getTime() + needDays * 86400000);
       if (curD < minD) lbls[s3]._labelDate = fmtDate(minD);
     }
   }
   return out;
 }
+// v27 层级(遮挡)规则 —— 首页/详情页统一:
+//   ① 同一行内按"开始日期早的在上层"绘制(先压后), 保证时间从左到右的顺序感;
+//   ② 例外: 某段若被同行另一段"整段包住"(如 3450kW-V2 的一阶段 9/1~11/6 嵌在热虹吸 7/3~1/30 里),
+//      必须把它提到最上层 —— 否则它永远被外层盖住, 屏幕上是别人的颜色、只看得见它自己的文字。
+// 返回数组顺序 = slot 顺序, 越靠前 z 越高(绘制越后在顶层)。
+function orderByLayer(list) {
+  if (!list || list.length < 2) return list;
+  var n = list.length, sp = [];
+  for (var i = 0; i < n; i++) {
+    var ar = getActualRange(list[i]);
+    var s = ar.start.getTime(), e = ar.end.getTime();
+    if (isNaN(s)) s = parseDate(list[i].start).getTime();
+    if (isNaN(e)) e = parseDate(list[i].end).getTime();
+    sp.push([s, e]);
+  }
+  var nested = [], outer = [];
+  for (var i2 = 0; i2 < n; i2++) {
+    var a = sp[i2][0], b = sp[i2][1], isN = false;
+    for (var j = 0; j < n; j++) {
+      if (j === i2) continue;
+      var c = sp[j][0], d = sp[j][1];
+      if (c <= a && d >= b && (d - c) > (b - a)) { isN = true; break; }  // 严格更长的区间才判"包住"
+    }
+    (isN ? nested : outer).push(list[i2]);
+  }
+  function byStart(x, y) { return parseDate(x.start) - parseDate(y.start); }
+  nested.sort(byStart); outer.sort(byStart);
+  return nested.concat(outer);
+}
+
 // 模式 → 喂给渲染引擎的数据(引擎完全不改, 只换输入)
 function getModeData() {
   if (MODE === 'overview') return buildOverviewData();
@@ -1344,9 +1444,10 @@ function renderOverviewLegend() {
     g.innerHTML = h;
     box.appendChild(g);
   }
-  // v23: 状态名改版(研发中/在售/停售), 配色沿用各自的色系深浅; v24 新增「暂停」
-  grp('2500KW（含1250kW）', [['#E69508', '研发中'], ['#9C6B00', '在售'], ['#B8BCC4', '停售']]);
-  grp('3450KW（含1750/1000kW）', [['#1F78B4', '研发中'], ['#8E7CC3', '暂停'], ['#0B3D63', '在售'], ['#B8BCC4', '停售']]);
+  // v25: 阶段条块状态=研发中/研发完成/停售(「在售」不再出现在阶段层)
+  // v33: 首页图例去掉「暂停」(1000kW-V2 的暂停状态只在条块/徽标上体现, 图例不再单列)
+  grp('2500KW（含1250kW）', [['#E69508', '研发中'], ['#9C6B00', '研发完成'], ['#B8BCC4', '停售']]);
+  grp('3450KW（含1750/1000kW）', [['#1F78B4', '研发中'], ['#0B3D63', '研发完成'], ['#B8BCC4', '停售']]);
 }
 
 // ===== 升级点矩阵表格(概览页下方) =====
@@ -1879,8 +1980,8 @@ function refreshChart() {
   // 详情页:计划+实际双层 → BAR_U=12 + 内缝4 + 大组间距20 = 每机型48格=96px
   var UNIT = 2;
   var BAR_U = (STAGE_MODE) ? 6 : 12;   // 阶段视图条宽减半(12px)
-  var INNER_GAP_U = 4;
-  var GROUP_GAP_U = (MODE === 'overview') ? 22 : (isSingleStage ? 32 : 20);
+  var INNER_GAP_U = 8;                 // v34: 计划/实际之间 16px, 两条不再黏成一坨
+  var GROUP_GAP_U = (MODE === 'overview') ? 22 : (isSingleStage ? 32 : 26);
   var GROUP_U = (MODE === 'overview') ? BAR_U + GROUP_GAP_U : BAR_U*2 + INNER_GAP_U + GROUP_GAP_U;
   var yCats = [];
   var rowBase = [];     // rowBase[i] = 资源 i 在网格中的实际起始行(含分隔行偏移)
@@ -1961,10 +2062,10 @@ function refreshChart() {
   var todayOff = Math.round((today0 - globalStart) / 86400000);
   markLineData.push({
     xAxis: todayOff,
-    lineStyle: { color: '#F5222D', width: 2, type: 'solid' },
+    lineStyle: { color: '#E4573D', width: 1.5, type: 'solid' },
     label: {
       show: true, position: 'start', distance: 6, align: 'right',
-      color: '#F5222D', fontSize: 12, fontWeight: 'bold',
+      color: '#D4482F', fontSize: 11, fontWeight: 600,
       formatter: '今天 ' + today0.getFullYear() + '-' + (today0.getMonth() + 1) + '-' + today0.getDate()
     }
   });
@@ -1994,7 +2095,8 @@ function refreshChart() {
       // 同阶段内按里程碑深度排序(首台装配→测试完成→测试问题闭环→归档/发布)
       list.sort(function(a, b) { return getStageDepth(a.task) - getStageDepth(b.task); });
     } else {
-      list.sort(function(a, b) { return parseDate(a.start) - parseDate(b.start); });
+      // v27: 统一层级规则(先开始的在上层; 被整段包住的提到上层), 首页/详情页一致
+      list = orderByLayer(list);
     }
     rows.push(list);
     if (list.length > maxSlots) maxSlots = list.length;
@@ -2047,6 +2149,9 @@ function refreshChart() {
         if (actDur <= 0) actDur = 0;
 
         var planColor = getColor(t.task, t);
+        // v31: 计划条与实际条「同色」—— 颜色只表示"哪个阶段的第几个里程碑",
+        //      不用明度区分计划/实际(那样同一里程碑上下两条会不同色, 反而看不出位移)。
+        var _planStyle = { color: planColor };
 
         // v4 概览页: 不画计划条
         if (MODE !== 'overview') {
@@ -2054,7 +2159,7 @@ function refreshChart() {
         for (var j = 0; j < BAR_U; j++) {
           var pr = planBase + j;
           planOff[pr] = startOff;
-          planDurItems[pr] = { value: dur, itemStyle: { color: planColor } };
+          planDurItems[pr] = { value: dur, itemStyle: _planStyle };
         }
         }
 
@@ -2067,25 +2172,19 @@ function refreshChart() {
           var rr = actualBase + j;
           actualOff[rr] = actStartOff;
           if (actDur > 0 && drawActual) {
-            actualDurItems[rr] = {
-              value: actDur,
-              itemStyle: t._decal
-                ? { color: actualBarColor, decal: { symbol: 'rect', symbolSize: 1, dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: 'rgba(255,255,255,0.55)' } }
-                : { color: actualBarColor }
-            };
+            actualDurItems[rr] = { value: actDur, itemStyle: { color: actualBarColor } };
           }
         }
+
         // v11:条内文字顶层标签层(与条块同起止, 仅中间行显示文字)
         // v12:同行文字重叠时去重——多个slot的标签中心距<宽度则只留层级最高者
         // v17:延期显示「延期 N 天」
         // v19:偏差标签——延期标红「延期 N 天」, 提前完工标绿「提前 N 天」, 按期不打标
         var isAheadFlag = isAhead(t);
         if (MODE !== 'overview' && drawActual && actDur > 0 && (delayed || isAheadFlag)) {
-          var baseText = delayed ? ('延期 ' + getDelayDays(t) + ' 天') : ('提前 ' + getAheadDays(t) + ' 天');
-          // v21c: 标签带上任务名(去阶段前缀), 标明是谁在延期/提前
-          var shortTask = String(t.task || '');
-          if (t.stage && shortTask.indexOf(t.stage) === 0) shortTask = shortTask.slice(t.stage.length);
-          var labelText = shortTask ? (shortTask + ' ' + baseText) : baseText;
+          // v34: 只写「延期 N 天」——原来带上任务名(如"测试问题闭环 延期 40 天")太长,
+          //      相邻段一挤就互相压字、还溢出条块外; 任务名交给 hover 提示。
+          var labelText = delayed ? ('延期 ' + getDelayDays(t) + ' 天') : ('提前 ' + getAheadDays(t) + ' 天');
           // 估算标签像素宽(中文≈11px/字, ASCII≈6px/字)换算成天, 作为透明"标签载体段"宽度
           var lwPx = 0;
           for (var ci = 0; ci < labelText.length; ci++) lwPx += (labelText.charCodeAt(ci) > 255 ? 11 : 6);
@@ -2117,9 +2216,13 @@ function refreshChart() {
             }
             delayItems[midRow].label = {
               show: true, position: 'inside', formatter: labelText,
-              color: delayed ? '#F5222D' : '#1E7B34',
-              fontSize: 11, fontWeight: 'bold',
-              textBorderColor: '#fff', textBorderWidth: 2
+              color: delayed ? '#A8231B' : '#1B6E30',
+              fontSize: 11, fontWeight: 600,
+              // v35: 白胶囊改「细边框标签」——圆角收到 2px、加 1px 同色系描边, 像工程标注而不是气泡
+              backgroundColor: 'rgba(255,255,255,0.96)',
+              borderColor: delayed ? '#E3B0AA' : '#B3D6BC',
+              borderWidth: 1,
+              borderRadius: 2, padding: [2, 5]
             };
           }
         }
@@ -2132,13 +2235,13 @@ function refreshChart() {
     series.push({
       name: '_pOff' + k, type: 'bar', stack: 'planStack' + k, data: planOff,
       itemStyle: { color: 'transparent', borderColor: 'transparent' },
-      label: { show: false }, barCategoryGap: '0%', barGap: '-100%', silent: true, tooltip: { show: false }
+      label: { show: false }, barCategoryGap: '-20%', barGap: '-100%', silent: true, tooltip: { show: false }
     });
     // 计划 visible series(彩色,无文字)
     var planCfg = {
       name: 'planSlot' + k, type: 'bar', stack: 'planStack' + k, data: planDurItems,
       label: { show: false },
-      barCategoryGap: '0%', barGap: '-100%',
+      barCategoryGap: '-20%', barGap: '-100%',
       z: maxSlots - k   // 开始早的slot层级高:重叠时"前面覆盖后面"
     };
     if (k === 0) {
@@ -2162,7 +2265,7 @@ function refreshChart() {
     series.push({
       name: '_aOff' + k, type: 'bar', stack: 'actualStack' + k, data: actualOff,
       itemStyle: { color: 'transparent', borderColor: 'transparent' },
-      label: { show: false }, barCategoryGap: '0%', barGap: '-100%', silent: true, tooltip: { show: false }
+      label: { show: false }, barCategoryGap: '-20%', barGap: '-100%', silent: true, tooltip: { show: false }
     });
 
     // 实际 visible series(同色=已完成部分,带百分比;未完成留空)
@@ -2170,8 +2273,8 @@ function refreshChart() {
       name: 'actualSlot' + k, type: 'bar', stack: 'actualStack' + k, data: actualDurItems,
       // v11:条内文字统一由顶层标签层绘制(概览=阶段标签, 详情=延期标签),避免被相邻条块遮挡
       label: { show: false },
-      barCategoryGap: '0%', barGap: '-100%',
-      z: maxSlots - k   // 开始早的slot层级高:重叠时"前面覆盖后面"
+      barCategoryGap: '-20%', barGap: '-100%',
+      z: maxSlots - k   // 开始早的slot层级高:重叠时"前面覆盖后面"(概览页嵌套段已在数据层排到最前,见buildOverviewData)
     };
     // 概览页无计划条, 时间轴月份线 + 今天红线挂在第0个实际条series上
     if (k === 0 && MODE === 'overview') {
@@ -2197,12 +2300,12 @@ function refreshChart() {
       series.push({
         name: '_dlyOff' + k, type: 'bar', stack: 'delayStack' + k, data: delayOff,
         itemStyle: { color: 'transparent', borderColor: 'transparent' },
-        label: { show: false }, barCategoryGap: '0%', barGap: '-100%',
+        label: { show: false }, barCategoryGap: '-20%', barGap: '-100%',
         silent: true, tooltip: { show: false }, z: 999
       });
       series.push({
         name: '_dlyDur' + k, type: 'bar', stack: 'delayStack' + k, data: delayItems,
-        label: { show: false }, barCategoryGap: '0%', barGap: '-100%',
+        label: { show: false }, barCategoryGap: '-20%', barGap: '-100%',
         silent: true, tooltip: { show: false }, z: 999
       });
     }
@@ -2217,7 +2320,7 @@ function refreshChart() {
         if (!lt || !lt._labelDate) continue;
         var ld = parseDate(lt._labelDate);
         if (isNaN(ld)) continue;
-        var w = Math.ceil(String(lt.segLabel || '').length * 0.75) + 2;
+        var w = Math.ceil(String(lt.segLabel || '').length * OV_LABEL_DAYS_PER_CHAR) + 2;
         // 段块实际起点(实际起止): 标签不允许超出段块左缘, 避免贴近图表左边界时文字被裁掉
         var arL = getActualRange(lt);
         var segOff = Math.max(0, Math.round((arL.start - globalStart) / 86400000));
@@ -2239,7 +2342,7 @@ function refreshChart() {
       series.push({
         name: '_labOff' + k, type: 'bar', stack: 'labStack' + k, data: labOff,
         itemStyle: { color: 'transparent', borderColor: 'transparent' },
-        label: { show: false }, barCategoryGap: '0%', barGap: '-100%', silent: true, tooltip: { show: false }, z: 999
+        label: { show: false }, barCategoryGap: '-20%', barGap: '-100%', silent: true, tooltip: { show: false }, z: 999
       });
       series.push({
         name: '_labDur' + k, type: 'bar', stack: 'labStack' + k, data: labDurItems,
@@ -2250,9 +2353,74 @@ function refreshChart() {
           })(labTextMap),
           fontSize: 11, fontWeight: 'bold'
         },
-        barCategoryGap: '0%', barGap: '-100%', silent: true, tooltip: { show: false }, z: 999
+        barCategoryGap: '-20%', barGap: '-100%', silent: true, tooltip: { show: false }, z: 999
       });
     }
+  }
+
+  // ===== v37: 详情页「流程已完成」终点标记 =====
+  // 判定: 机型所有阶段里, 按实际结束日最晚的那个阶段 = 该产品线的最后一段;
+  //       若这一段里程碑已全部 100%(ovStageStatus 判为「研发完成」), 就在条尾打「已完成」。
+  //       只标最后一段 —— 后面还有后续阶段的, 自己做完也不叫"走完流程", 标了反而误导。
+  // 位置: 实际条尾右侧; 与同行「延期 N 天」标签冲突时自动右移, 放不下就不标(不硬塞)。
+  var doneOff = new Array(TOTAL_ROWS).fill(0);
+  var doneItems = new Array(TOTAL_ROWS).fill(null);
+  var DONE_LABEL = '已完成';
+  var DONE_LABEL_DAYS = Math.max(5, Math.ceil((DONE_LABEL.length * 11 + 12) / pxPerDay));
+  if (MODE !== 'overview' && !isSingleStage) {
+    for (var di = 0; di < N; di++) {
+      var mname = resources[di];
+      var byCat = {}, lastCat = null, lastEnd = null;
+      for (var dj = 0; dj < data.length; dj++) {
+        var dt = data[dj];
+        if (dt.resource !== mname) continue;
+        if (!dt.task || !String(dt.task).trim()) continue;
+        var dcat = getStageCategory(dt.task, dt);
+        var dend = getActualRange(dt).end;
+        if (isNaN(dend.getTime())) continue;
+        if (!byCat[dcat] || dend > byCat[dcat].end) byCat[dcat] = { end: dend };
+        if (!lastEnd || dend > lastEnd) { lastEnd = dend; lastCat = dcat; }
+      }
+      if (!lastCat) continue;
+      if (ovStageStatus(mname, lastCat) !== '研发完成') continue;
+      var tailOff = Math.round((byCat[lastCat].end - globalStart) / 86400000) + 1;
+      var dRowTop = rowBase[di] + BAR_U + INNER_GAP_U;
+      var lx = tailOff + 2;
+      var taken = delayLabelTaken[dRowTop] || [];
+      for (var dg = 0; dg < 40; dg++) {
+        var dhit = -1;
+        for (var dtc = 0; dtc < taken.length; dtc++) {
+          if (lx < taken[dtc][1] + 1 && lx + DONE_LABEL_DAYS > taken[dtc][0]) { dhit = dtc; break; }
+        }
+        if (dhit === -1) break;
+        lx = taken[dhit][1] + 1;
+      }
+      if (lx + DONE_LABEL_DAYS > maxDays - 1) continue;   // 右侧放不下 → 不标
+      for (var dk = 0; dk < BAR_U; dk++) {
+        doneOff[dRowTop + dk] = lx;
+        doneItems[dRowTop + dk] = { value: DONE_LABEL_DAYS, itemStyle: { color: 'transparent', borderColor: 'transparent' } };
+      }
+      doneItems[dRowTop + Math.floor(BAR_U / 2)].label = {
+        show: true, position: 'inside', formatter: DONE_LABEL,
+        color: '#fff', fontSize: 11, fontWeight: 600,
+        backgroundColor: '#2F3542', borderRadius: 2, padding: [2, 5]
+      };
+    }
+  }
+
+  // v37: 「已完成」终点标记层(z=998, 压在实际条之上、延期标签之下)
+  if (MODE !== 'overview' && !isSingleStage) {
+    series.push({
+      name: '_doneOff', type: 'bar', stack: 'doneStack', data: doneOff,
+      itemStyle: { color: 'transparent', borderColor: 'transparent' },
+      label: { show: false }, barCategoryGap: '-20%', barGap: '-100%',
+      silent: true, tooltip: { show: false }, z: 998
+    });
+    series.push({
+      name: '_doneDur', type: 'bar', stack: 'doneStack', data: doneItems,
+      label: { show: false }, barCategoryGap: '-20%', barGap: '-100%',
+      silent: true, tooltip: { show: false }, z: 998
+    });
   }
 
   document.getElementById('chart').style.width = chartWidth + 'px';
@@ -2313,7 +2481,7 @@ function refreshChart() {
     grid: { left: 5, right: 30, top: 46, bottom: 25, containLabel: false },
     xAxis: {
       type: 'value', min: 0, max: maxDays,
-      axisLine: { show: true, lineStyle: { color: '#999', width: 1.5 } },
+      axisLine: { show: true, lineStyle: { color: '#dcdfe6', width: 1 } },
       axisLabel: { show: false }, axisTick: { show: false },
       splitLine: { show: false }
     },
@@ -2333,13 +2501,14 @@ function refreshChart() {
     window._rowLabelY.push({
       name: resources[ri3],
       y: GRID_TOP + rowBase[ri3] * UNIT + BAR_U * UNIT / 2,
-      color: '#262626', size: 11
+      // v27: 导出 PNG 的机型名与页面同色系(2500KW=橙黄, 3450KW=蓝)
+      color: (CATEGORY_MAP[resources[ri3]] === '2500KW') ? '#B37508' : '#1F78B4', size: 11
     });
   }
   // 概览页: 分组标题也画进导出图
   if (MODE === 'overview' && sepRows.length) {
     var sepTextsX = ['2500KW（含1250kW）', '3450KW（含1750/1000kW）'];
-    var sepColorsX = ['#B37508', '#1F78B4'];
+    var sepColorsX = ['#2F3542', '#2F3542'];   // v28: 与页面一致, 分组标题用深色
     for (var sx = 0; sx < sepRows.length && sx < sepTextsX.length; sx++) {
       window._rowLabelY.push({
         name: sepTextsX[sx],
@@ -2387,8 +2556,8 @@ function renderYLabels(resources) {
   var UNIT = 2;
   var GRID_TOP = 46;
   var BAR_H = UNIT * 12;  // 24px
-  var INNER_GAP = UNIT * 4;  // 8px
-  var GROUP_GAP = (MODE === 'overview') ? UNIT * 22 : UNIT * 20;
+  var INNER_GAP = UNIT * 8;  // 16px (与 refreshChart 的 INNER_GAP_U 保持一致)
+  var GROUP_GAP = (MODE === 'overview') ? UNIT * 22 : UNIT * 26;
   var GROUP_H = (MODE === 'overview') ? BAR_H + GROUP_GAP : BAR_H*2 + INNER_GAP + GROUP_GAP;
 
   // 概览页: 计算分隔行偏移(与 refreshChart 一致)
@@ -2424,9 +2593,10 @@ function renderYLabels(resources) {
   box.style.display = 'block';
 
   // 机型链接统一构造函数(可点击提示: ▸ 箭头 + hover 高亮)
+  // v27: 按所属分组上色, 与分组标题保持同一色系
   function makeMachineLink(mn) {
     var a = document.createElement('a');
-    a.className = 'machine-link';
+    a.className = 'machine-link ' + (CATEGORY_MAP[mn] === '2500KW' ? 'ml-25' : 'ml-345');
     a.innerHTML = '<span class="ml-arrow">&#9656;</span>' + escHtml(mn);
     a.href = 'javascript:void(0)';
     a.title = '点击查看该机型各阶段进度';
@@ -2445,28 +2615,12 @@ function renderYLabels(resources) {
   for (var i = 0; i < resources.length; i++) {
     var base = GRID_TOP + lblRowBase[i] * GROUP_H;
 
-    // 计划行(机型名,与20px高计划条垂直居中); v4 概览页附加生命周期徽标
+    // 计划行(机型名,与20px高计划条垂直居中)
+    // v28: 概览页去掉生命周期徽标(研发中/在售/暂停), 只留可点击机型名
     var planRow = document.createElement('div');
     planRow.className = 'y-label-row';
-    if (MODE === 'overview' && CURRENT_META && CURRENT_META[resources[i]]) {
-      var mm = CURRENT_META[resources[i]];
-      var bCls = mm.isReplaced ? 'lc-b-rep' : (mm.status === '在售' ? 'lc-b-done' : (mm.status === '规划中' ? 'lc-b-plan' : (mm.status === '暂停' ? 'lc-b-pause' : 'lc-b-dev')));
-      var bTxt = mm.isReplaced ? '停售' : mm.status;
-      // v9: 概览页机型名也可点击进入该机型阶段图(与详情页机型视图一致)
-      planRow.appendChild(makeMachineLink(resources[i]));
-      planRow.appendChild(document.createTextNode(' '));
-      var ovBadge = document.createElement('span');
-      ovBadge.className = 'lc-badge ' + bCls;
-      ovBadge.textContent = bTxt;
-      planRow.appendChild(ovBadge);
-    } else if (MODE !== 'overview') {
-      // 详情页机型视图: 点击机型名 → 进入该机型的阶段图
-      planRow.appendChild(makeMachineLink(resources[i]));
-      appendPlanTag(planRow);
-    } else {
-      // v9: 概览页无元数据机型也做成可点击链接(与详情页一致)
-      planRow.appendChild(makeMachineLink(resources[i]));
-    }
+    planRow.appendChild(makeMachineLink(resources[i]));
+    if (MODE !== 'overview') appendPlanTag(planRow);
     planRow.style.position = 'absolute';
     planRow.style.left = '0'; planRow.style.right = '0';
     planRow.style.height = BAR_H + 'px';
@@ -2491,12 +2645,14 @@ function renderYLabels(resources) {
   // 概览页: 分隔标题行(占满 GROUP_H 高度,与其他纵坐标行一样)
   if (MODE === 'overview' && CURRENT_META) {
     var sepTexts = ['2500KW（含1250kW）', '3450KW（含1750/1000kW）'];
-    var sepColors = ['#B37508', '#1F78B4'];
+    // v28: 分组标题统一改深色(彩色让给下方机型名)
+    var sepColors = ['#2F3542', '#2F3542'];
     for (var si2 = 0; si2 < lblSepRows.length && si2 < sepTexts.length; si2++) {
       var sepY = GRID_TOP + lblSepRows[si2] * GROUP_H;
       var sepDiv = document.createElement('div');
-      sepDiv.style.cssText = 'position:absolute;left:0;right:0;top:' + sepY + 'px;height:' + BAR_H + 'px;display:flex;align-items:center;font-size:13px;font-weight:bold;color:' + sepColors[si2] + ';';
-      sepDiv.textContent = '── ' + sepTexts[si2] + ' ──';
+      // v28: 去掉"──"装饰改左侧色条, 字号微调+不换行, 深色标题更清爽
+      sepDiv.style.cssText = 'position:absolute;left:0;right:0;top:' + sepY + 'px;height:' + BAR_H + 'px;display:flex;align-items:center;white-space:nowrap;font-size:12.5px;font-weight:bold;color:' + sepColors[si2] + ';';
+      sepDiv.innerHTML = '<span style="display:inline-block;width:3px;height:13px;border-radius:2px;background:' + sepColors[si2] + ';margin-right:6px;flex:0 0 3px;"></span>' + sepTexts[si2];
       box.appendChild(sepDiv);
     }
   }
@@ -2507,21 +2663,21 @@ function renderLegend(stages) {
   var box = document.getElementById('legendBox');
   box.innerHTML = '';
 
-  // 收集出现的所有类别
+  // 收集出现的所有类别(v36: 每个阶段独立成列, 不再合并成"其他阶段")
   var cats = [];
   for (var i = 0; i < stages.length; i++) {
     var c = getStageCategory(stages[i]);
     if (cats.indexOf(c) === -1) cats.push(c);
   }
 
-  // 强制排序表:批量最前,一阶段次之,二阶段再次之,其它按原顺序
-  var catOrder = ['批量', '一阶段', '二阶段'];
+  // 固定业务顺序: 一阶段 → 二阶段 → 板卡升级 → 批量 → 热虹吸 → 风冷 → 液流电池, 未知类别排最后
+  var catOrder = ['一阶段', '一阶段降本', '二阶段', '二阶段降本',
+                  '板卡升级', '批量', '热虹吸', '风冷', '液流电池'];
   cats.sort(function (a, b) {
     var ai = catOrder.indexOf(a);
     var bi = catOrder.indexOf(b);
-    if (ai === -1 && bi === -1) return 0;
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
+    if (ai === -1) ai = 99;
+    if (bi === -1) bi = 99;
     return ai - bi;
   });
 
@@ -2531,26 +2687,33 @@ function renderLegend(stages) {
     '二阶段': '二阶段降本'
   };
 
-  // 步骤名(从浅到深)
+  // 步骤名(里程碑由早到晚) —— 颜色由浅到深与之一一对应
   var stepNames = ['首台装配完成', '测试完成', '测试问题闭环', '归档完成/发布提单'];
 
-  // 各类别配色组(深浅即步骤,无需单独灰阶说明)
+  // v33: 里程碑 × 阶段类别 矩阵图例
+  //   行 = 里程碑(由早到晚, 颜色由浅到深), 列 = 阶段类别, 格子填该类别该里程碑的实际颜色
+  //   —— 一张表同时回答「这是哪个阶段」和「走到第几步」, 不用两组图例来回对照
+  var matGrp = document.createElement('div');
+  matGrp.className = 'legend-group';
+  var mh = '<div class="legend-group-title">里程碑 × 阶段类别</div>' +
+    '<table class="legend-matrix"><thead><tr><th class="legend-matrix-corner"></th>';
   for (var ci = 0; ci < cats.length; ci++) {
-    var cat = cats[ci];
-    var palette = getCategoryPalette(cat);  // 已知用stagePalettes,未知用后备池
-    var grp = document.createElement('div');
-    grp.className = 'legend-group';
-    var displayName = catDisplayName[cat] || cat;
-    grp.innerHTML = '<div class="legend-group-title">' + displayName + '</div>';
-    for (var d = 0; d < 4; d++) {
-      var row = document.createElement('div');
-      row.className = 'legend-depth-row';
-      row.innerHTML = '<span class="legend-depth-swatch" style="background:' + palette[d] + '"></span>' +
-        '<span>' + stepNames[d] + '</span>';
-      grp.appendChild(row);
-    }
-    box.appendChild(grp);
+    mh += '<th title="' + (catDisplayName[cats[ci]] || cats[ci]) + '">' +
+      (catDisplayName[cats[ci]] || cats[ci]) + '</th>';
   }
+  mh += '</tr></thead><tbody>';
+  for (var mi = 0; mi < 4; mi++) {
+    mh += '<tr><th class="legend-matrix-rowhead">' + stepNames[mi] + '</th>';
+    for (var ci2 = 0; ci2 < cats.length; ci2++) {
+      var pal = getCategoryPalette(cats[ci2]);
+      var cname = catDisplayName[cats[ci2]] || cats[ci2];
+      mh += '<td style="background:' + pal[mi] + '" title="' + cname + ' · ' + stepNames[mi] + '"></td>';
+    }
+    mh += '</tr>';
+  }
+  mh += '</tbody></table>';
+  matGrp.innerHTML = mh;
+  box.appendChild(matGrp);
 
   // v3: 延期标记图例
   var delayGrp = document.createElement('div');
@@ -2836,4 +2999,4 @@ renderImprovementsTable();
 </script>
 
 
-<div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div></body></html>
+<div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div><div style="position: fixed; right: 6px; bottom: 3px; font-size: 10px; color: rgb(200, 201, 204); z-index: 99999; pointer-events: none;">v20261021v2</div></body></html>
